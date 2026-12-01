@@ -8,8 +8,35 @@ public class FlashCard
         // Create your map, you can assume it will always be <String, String>
         Map<String,String> map = new HashMap<>();
         
-        // Set up file reading   
-        String fileName = "data/numbers.txt";
+        Scanner scan = new Scanner(System.in);
+
+        System.out.println("Choose which file you want to practice:\n 1. glossarry\n 2. numbers\n 3. periodic");
+
+        int file;
+        while (true) {
+            System.out.println("\nEnter the corresponding number: ");
+            String n = scan.nextLine();
+
+            try {
+                file = Integer.parseInt(n);
+
+                if (file == 1 || file == 2 || file == 3) {
+                    break;
+                }
+            } catch (NumberFormatException e) {}
+        }
+
+        // Set up file reading
+        String fileName = "";   
+        switch (file) {
+            case 1:
+                fileName = "data/glossary.txt";
+            case 2:
+                fileName = "data/numbers.txt";
+            case 3:
+                fileName = "data/periodic.txt";
+        }
+
         FileReader fin = new FileReader(fileName);
         Scanner info = new Scanner(fin);
         // delimiters are # signs, line feeds,carriage returns
@@ -41,29 +68,73 @@ public class FlashCard
         }
 
         BufferedWriter writer = new BufferedWriter(new FileWriter("data/numbers.txt",true));
-        Scanner scan = new Scanner(System.in);
         // Interact with user, getting keys and displaying value
-        
         while (true) {
-            System.out.println("\nEnter a key for a value: ");
-            String input = scan.nextLine();
+            System.out.println("\nMain Menu\n 1. Practice Terms\n 2. Take a Quiz\n 3. Quit");
 
-            String infoString = map.get(input);
+            int choice;
+            while (true) {
+                System.out.println("\nEnter the corresponding number: ");
+                String n = scan.nextLine();
 
-            if (infoString == null) {
-                System.out.println("No information available");
-                
-                System.out.println("\nEnter new value for this key: ");
-                String newValue = scan.nextLine();
+                try {
+                    choice = Integer.parseInt(n);
 
-                map.put(input,newValue);
-                writer.write(input + "#" + newValue);
-                writer.newLine();
-                writer.flush();
+                    if (choice == 1 || choice == 2 || choice == 3) {
+                        break;
+                    }
+                } catch (NumberFormatException e) {}
             }
-            else {
-                System.out.println("Value: " + infoString);
+
+            switch (choice) {
+                case 1:
+                    while (true) {
+                        System.out.println("\nEnter a key for a value: ");
+                        String input = scan.nextLine();
+
+                        String infoString = map.get(input);
+
+                        if (infoString == null) {
+                            System.out.println("No information available");
+                            
+                            System.out.println("\nEnter new value for this key: ");
+                            String newValue = scan.nextLine();
+
+                            map.put(input,newValue);
+                            writer.write(input + "#" + newValue);
+                            writer.newLine();
+                            writer.flush();
+                        }
+                        else {
+                            System.out.println("Value: " + infoString);
+                        }
+
+                        System.out.println("\nDo you want to quit (y/n)?");
+                        String answer = scan.nextLine().trim().toLowerCase();
+
+                        if (answer.equals("y") || answer.equals("yes")) {
+                            continue;
+                        }
+                        else {
+                            break;
+                        }
+                    }
+
+                case 2:
+                    int correct = 0;
+                    int wrong = 0;
+
+                    ArrayList<String> keys = new ArrayList<>(map.keySet());
+
+                    for (int i = 0; i < 10; i++) {
+
+                    }
+
+                case 3:
+                    break;
             }
+
+            
         }
     }
 } 
