@@ -127,8 +127,23 @@ public class FlashCard
                     ArrayList<String> keys = new ArrayList<>(map.keySet());
 
                     for (int i = 0; i < 10; i++) {
+                        int index = (int)(Math.random() * keys.size());
+                        String term = keys.get(index);
 
+                        System.out.println("\nWrite the defenition of: " + term); 
+                        String response = scan.nextLine().trim().toLowerCase();
+
+                        if (response.equalsIgnoreCase(map.get(term))) {
+                            System.out.println("Congrats, you got it right!");
+                            correct++;
+                        }
+                        else {
+                            System.out.println("Sorry, you got it wrong.");
+                            wrong++;
+                        }
+                        keys.remove(index);
                     }
+                    System.out.println("You got " + correct + " correct, and " + wrong + " wrong.");
 
                 case 3:
                     break;
