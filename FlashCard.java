@@ -10,7 +10,7 @@ public class FlashCard
         
         Scanner scan = new Scanner(System.in);
 
-        System.out.println("Choose which file you want to practice:\n 1. glossarry\n 2. numbers\n 3. periodic");
+        System.out.println("Choose which file you want to practice:\n 1. glossary\n 2. numbers\n 3. periodic");
 
         int file;
         while (true) {
@@ -23,7 +23,9 @@ public class FlashCard
                 if (file == 1 || file == 2 || file == 3) {
                     break;
                 }
-            } catch (NumberFormatException e) {}
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter integer 1-3.");
+            }
         }
 
         // Set up file reading
@@ -31,10 +33,13 @@ public class FlashCard
         switch (file) {
             case 1:
                 fileName = "data/glossary.txt";
+                break;
             case 2:
                 fileName = "data/numbers.txt";
+                break;
             case 3:
                 fileName = "data/periodic.txt";
+                break;
         }
 
         FileReader fin = new FileReader(fileName);
@@ -61,16 +66,21 @@ public class FlashCard
             } catch (NoSuchElementException e) {
                 break;
             }
-            info.nextLine();
             
             //Add the <key, value> pair to the map
-            map.put(key,value);
+            map.put(key,value.trim());
         }
 
-        BufferedWriter writer = new BufferedWriter(new FileWriter("data/numbers.txt",true));
+        BufferedWriter writer = new BufferedWriter(new FileWriter(fileName,true));
         // Interact with user, getting keys and displaying value
-        while (true) {
-            System.out.println("\nMain Menu\n 1. Practice Terms\n 2. Take a Quiz\n 3. Quit");
+        
+        boolean cont = true;
+        while (cont) {
+            System.out.println("Practicing " + keyInfo + 
+                                "\n\nMain Menu" + 
+                                "\n 1. Practice Terms" + 
+                                "\n 2. Take a Quiz" + 
+                                "\n 3. Quit");
 
             int choice;
             while (true) {
@@ -83,7 +93,9 @@ public class FlashCard
                     if (choice == 1 || choice == 2 || choice == 3) {
                         break;
                     }
-                } catch (NumberFormatException e) {}
+                } catch (NumberFormatException e) {
+                    System.out.println("Please enter an integer 1-3.");
+                }
             }
 
             switch (choice) {
@@ -97,28 +109,34 @@ public class FlashCard
                         if (infoString == null) {
                             System.out.println("No information available");
                             
-                            System.out.println("\nEnter new value for this key: ");
-                            String newValue = scan.nextLine();
+                            System.out.println("\nDo you want to enter a new value for this key? (y/n)");
+                            String answer = scan.nextLine().trim().toLowerCase();
 
-                            map.put(input,newValue);
-                            writer.write(input + "#" + newValue);
-                            writer.newLine();
-                            writer.flush();
+                            if (answer.equals("y") || answer.equals("yes")) {
+                                System.out.println("\nEnter new value for this key: ");
+                                String newValue = scan.nextLine();
+
+                                map.put(input,newValue);
+                                writer.write(input + "#" + newValue);
+                                writer.newLine();
+                                writer.flush();
+                            }
                         }
                         else {
                             System.out.println("Value: " + infoString);
                         }
 
-                        System.out.println("\nDo you want to quit (y/n)?");
+                        System.out.println("\nDo you want to quit? (y/n)");
                         String answer = scan.nextLine().trim().toLowerCase();
 
                         if (answer.equals("y") || answer.equals("yes")) {
-                            continue;
-                        }
-                        else {
                             break;
                         }
+                        else {
+                            continue;
+                        }
                     }
+                    break;
 
                 case 2:
                     int correct = 0;
@@ -126,11 +144,16 @@ public class FlashCard
 
                     ArrayList<String> keys = new ArrayList<>(map.keySet());
 
-                    for (int i = 0; i < 10; i++) {
+                    if (map.size() == 0) {
+                        System.out.println("\nNo terms available.");
+                        break;
+                    }
+
+                    for (int i = 0; i < Math.min(10,map.size()); i++) {
                         int index = (int)(Math.random() * keys.size());
                         String term = keys.get(index);
 
-                        System.out.println("\nWrite the defenition of: " + term); 
+                        System.out.println("\nWrite the definition of: " + term); 
                         String response = scan.nextLine().trim().toLowerCase();
 
                         if (response.equalsIgnoreCase(map.get(term))) {
@@ -143,13 +166,17 @@ public class FlashCard
                         }
                         keys.remove(index);
                     }
-                    System.out.println("You got " + correct + " correct, and " + wrong + " wrong.");
+                    System.out.println("\nYou got " + correct + " correct, and " + wrong + " wrong.\n");
+                    break;
 
                 case 3:
+                    cont = false;
                     break;
             }
-
-            
         }
+
+        scan.close();
+        writer.close();
+        info.close();
     }
 } 
